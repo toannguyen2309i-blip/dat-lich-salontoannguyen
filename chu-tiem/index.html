@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch Toản Nguyễn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffe91f">
+<meta name="apple-mobile-web-app-title" content="Lịch Toản Nguyễn">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#ffe91f;color:#26242c;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 20px 40px}
+svg{width:64px;display:block}
+h1{font-size:32px;line-height:1.15;margin:16px 0 22px}
+section{background:#fff;border-radius:20px;padding:20px 18px;margin-top:16px}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}p,ol{margin:0}ol{padding-left:22px}li+li{margin-top:6px}
+.b,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:16px;background:#26242c;color:#fff;font:700 18px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+button{margin-top:14px}button:disabled{opacity:.5}
+label{display:block;margin-top:14px;font-weight:600}
+input{width:100%;min-height:58px;margin-top:6px;border:2px solid #26242c;border-radius:14px;padding:8px 14px;font:700 26px/1 inherit;font-family:inherit;letter-spacing:.2em;color:inherit;background:#fff}
+#tin{margin-top:12px;font-weight:600}#tin:empty{display:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #6a4df0;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="240 140 1360 1040" fill="#26242c" aria-hidden="true"><path d="M250 143H1595L1485 314H1026L864 576 740 387 787 314H575L473 476ZM706 440 936 788 1155 443 1400 448 937 1172 706 829 486 1168H242Z"/></svg>
+<h1>Lịch Toản Nguyễn</h1>
+<a class="b" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzJS-Dt3uez6v3xpqhLAb5KF7D99qQlpP-okxPaKzK6j66pNE-c_lejskFn6UJbj2ddUw/exec">Mở lịch hẹn</a>
+
+<section id="cai" hidden><h2>Thêm vào màn hình chính trước</h2>
+<ol><li>Mở trang này bằng Safari.</li><li>Bấm nút Chia sẻ, chọn “Thêm vào MH chính”.</li><li>Mở biểu tượng “Lịch Toản Nguyễn” vừa thêm rồi bật thông báo ở đó.</li></ol></section>
+
+<section id="cu" hidden><h2>Máy này chưa nhận được thông báo</h2><p>iPhone cần iOS 16.4 trở lên. Anh vào Cài đặt, Cài đặt chung, Cập nhật phần mềm.</p></section>
+
+<section id="bat" hidden><h2>Bật thông báo lịch mới</h2><p>Trong trang lịch hẹn, bấm “Lấy mã ghép iPhone” rồi nhập 6 số vào đây.</p>
+<form id="f"><label for="ma">Mã ghép</label><input id="ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+<button id="nut">Bật thông báo</button></form></section>
+
+<section id="xong" hidden><h2>Thông báo đang bật</h2><p>Có khách đặt lịch, máy này sẽ báo. Nếu không thấy báo, anh ghép lại máy.</p><button type="button" id="lai">Ghép lại máy này</button></section>
+<p id="tin" role="status"></p>
+</main>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycby9DNyVzL_byvI_x2i2ncaGpsJY_MFx8mWVFX07FIdN7HFPI9RP8TQ8YAzxd1PyKO3ZkA/exec';
+const $=i=>document.getElementById(i),tin=t=>$('tin').textContent=t;
+const hien=i=>{for(const x of['cai','cu','bat','xong'])$(x).hidden=x!==i};
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const LOI={'sai-ma':'Mã chưa đúng. Anh xem lại 6 số.','het-han':'Mã đã hết hạn. Anh bấm “Lấy mã ghép iPhone” để lấy mã mới.','ban':'Hệ thống đang bận. Anh thử lại sau vài giây.'};
+let khoa=null,reg=null;
+const doiKhoa=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function layKhoa(){const r=await(await fetch(API+'?khoa=1',{credentials:'omit'})).json();if(!r.khoa)throw Error('khoa');khoa=doiKhoa(r.khoa)}
+async function dau(){
+ if(ios&&!app)return hien('cai');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return hien('cu');
+ try{
+  await navigator.serviceWorker.register('sw.js');reg=await navigator.serviceWorker.ready;
+  const s=await reg.pushManager.getSubscription();
+  hien(s&&Notification.permission==='granted'&&localStorage.getItem('ghep')===s.endpoint?'xong':'bat');
+  await layKhoa();
+ }catch{hien($('xong').hidden?'bat':'xong')}
+}
+$('f').onsubmit=async e=>{
+ e.preventDefault();const ma=$('ma').value.trim();if(!/^\d{6}$/.test(ma))return tin('Mã ghép có 6 số.');
+ $('nut').disabled=true;tin('Đang bật…');
+ try{
+  // Xin quyền ngay khi bấm, trước mọi việc chờ mạng
+  if(await Notification.requestPermission()!=='granted'){tin('Anh chưa cho phép thông báo. Vào Cài đặt, Thông báo, Lịch Toản Nguyễn rồi bật lên.');return}
+  if(!reg)throw Error('reg');if(!khoa)await layKhoa();
+  let s=await reg.pushManager.getSubscription();
+  if(s&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(khoa)){await s.unsubscribe();s=null}
+  s=s||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:khoa});
+  await(await caches.open('bao')).put('/chu-tiem/dang-ghep',new Response(String(Date.now())));
+  const r=await(await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({loai:'ghep',ma,dia:s.endpoint})})).json();
+  if(!r.ok){tin(LOI[r.loi]||'Chưa bật được ('+(r.loi||'lỗi')+'). Anh chụp màn hình gửi Huyền.');return}
+  localStorage.setItem('ghep',s.endpoint);$('ma').value='';hien('xong');tin('Đã bật. Máy sẽ hiện một thông báo thử.');
+ }catch(x){tin('Chưa bật được. Anh kiểm tra mạng rồi bấm lại.')}
+ finally{$('nut').disabled=false}
+};
+$('lai').onclick=()=>{tin('');hien('bat')};
+dau();
+}
+</script>
+</body>
+</html>
