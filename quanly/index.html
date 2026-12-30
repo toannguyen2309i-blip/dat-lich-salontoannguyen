@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản lý lịch Toản Nguyễn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffe91f">
+<link rel="icon" href="/chu-tiem/icon-180.png">
+<link rel="apple-touch-icon" href="/chu-tiem/icon-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#ffe91f;color:#26242c;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:40px 20px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}p{margin:0 0 20px}
+a{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:16px;background:#26242c;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
+a+a{margin-top:12px;background:none;color:inherit;box-shadow:inset 0 0 0 2px #26242c}
+:focus-visible{outline:3px solid #6a4df0;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Quản lý lịch hẹn</h1>
+<p>Đang mở lịch. Nếu Google hỏi, anh đăng nhập romtinh…@gmail.com.</p>
+<a id="mo" href="https://script.google.com/macros/s/AKfycbzJS-Dt3uez6v3xpqhLAb5KF7D99qQlpP-okxPaKzK6j66pNE-c_lejskFn6UJbj2ddUw/exec">Mở lịch hẹn</a>
+<a href="/chu-tiem/">Bật thông báo trên iPhone</a>
+</main>
+<script>
+// Vào thẳng trang xem lịch. Bấm quay lại thì vẫn thấy hai nút ở trên.
+if(!sessionStorage.getItem('da-mo')){sessionStorage.setItem('da-mo','1');location.href=document.getElementById('mo').href}
+</script>
+</body>
+</html>
