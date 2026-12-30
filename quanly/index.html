@@ -3,31 +3,160 @@
 <head>
 <meta charset="utf-8">
 <title>Quản lý lịch Toản Nguyễn</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffe91f">
-<link rel="icon" href="/chu-tiem/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Lịch Toản Nguyễn">
+<link rel="manifest" href="/quanly/manifest.json">
 <link rel="apple-touch-icon" href="/chu-tiem/icon-180.png">
+<link rel="icon" href="/chu-tiem/icon-180.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#ffe91f;color:#26242c;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:auto;padding:40px 20px}
-h1{font-size:30px;line-height:1.2;margin:0 0 10px}p{margin:0 0 20px}
-a{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:16px;background:#26242c;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
-a+a{margin-top:12px;background:none;color:inherit;box-shadow:inset 0 0 0 2px #26242c}
-:focus-visible{outline:3px solid #6a4df0;outline-offset:3px}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#f4f3f6;color:#26242c;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#ffe91f;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;position:sticky;top:0;z-index:1}
+.w{max-width:640px;margin:auto}
+.h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:18px;margin:24px 0 10px}
+p{margin:6px 0 0;overflow-wrap:anywhere}#tin{font-size:15px}
+nav{display:flex;gap:8px;margin-top:12px}
+button,.b{font:inherit;font-weight:700;line-height:1.2;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:#26242c;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+button:disabled{opacity:.5}
+nav button,.o{background:none;color:#26242c;box-shadow:inset 0 0 0 2px #26242c}
+nav button{flex:1}nav button[aria-pressed=true]{background:#26242c;color:#fff}
+main{max-width:640px;margin:auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+article,section{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+section{margin-top:16px}section h2{margin:0}
+.d{display:flex;justify-content:space-between;gap:10px;align-items:start}.d b{font-size:28px;line-height:1.1}
+.tt{padding:3px 10px;border-radius:8px;font-weight:700;font-size:14px;background:#e6e4ea}.tt.moi{background:#ffe91f}
+.n{font-weight:700;font-size:19px}.m{color:#5f5b69;font-size:15px}
+.a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.x{background:#ffe91f;color:#26242c}
+.loi{color:#b3172b;font-weight:700}.loi:empty,#tb:empty{display:none}
+label{display:block;margin-top:14px;font-weight:600}
+input{width:100%;min-height:54px;margin-top:6px;border:2px solid #26242c;border-radius:12px;padding:8px 14px;font:inherit;font-size:18px;color:inherit;background:#fff}
+form button,#bat{width:100%;margin-top:14px}
+:focus-visible{outline:3px solid #6a4df0;outline-offset:2px}
 </style>
 </head>
 <body>
+<header><div class="w"><div class="h"><h1>Lịch hẹn</h1><button id="tai" type="button" hidden>Tải lại</button></div><p id="tin" role="status"></p>
+<nav id="muc" hidden><button type="button" data-v="toi" aria-pressed="true">Sắp tới</button><button type="button" data-v="cu" aria-pressed="false">Đã qua, đã hủy</button></nav></div></header>
 <main>
-<h1>Quản lý lịch hẹn</h1>
-<p>Đang mở lịch. Nếu Google hỏi, anh đăng nhập romtinh…@gmail.com.</p>
-<a id="mo" href="https://script.google.com/macros/s/AKfycbzJS-Dt3uez6v3xpqhLAb5KF7D99qQlpP-okxPaKzK6j66pNE-c_lejskFn6UJbj2ddUw/exec">Mở lịch hẹn</a>
-<a href="/chu-tiem/">Bật thông báo trên iPhone</a>
+<section id="cua" hidden><h2>Đăng nhập</h2>
+<form id="f"><input type="text" name="username" autocomplete="username" value="Quan ly lich" hidden>
+<label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" maxlength="100" required>
+<button id="vao">Mở lịch hẹn</button><p class="loi" id="lv" role="alert"></p></form></section>
+<div id="trong" hidden>
+<p class="loi" id="loi" role="alert"></p>
+<div id="ds"></div>
+<section id="bao"><h2>Báo lịch mới lên máy này</h2><p id="huong"></p><button type="button" id="bat" hidden>Bật thông báo</button><p id="tb" role="status"></p></section>
+<button type="button" class="o" id="ra">Đăng xuất máy này</button>
+</div>
 </main>
 <script>
-// Vào thẳng trang xem lịch. Bấm quay lại thì vẫn thấy hai nút ở trên.
-if(!sessionStorage.getItem('da-mo')){sessionStorage.setItem('da-mo','1');location.href=document.getElementById('mo').href}
+{
+const API='https://script.google.com/macros/s/AKfycby9DNyVzL_byvI_x2i2ncaGpsJY_MFx8mWVFX07FIdN7HFPI9RP8TQ8YAzxd1PyKO3ZkA/exec';
+const $=i=>document.getElementById(i),THU=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+let the=localStorage.getItem('ql-the'),ds=[],xem='toi',ban=false;
+const LOI={sai:'Mật khẩu chưa đúng.',khoa:'Nhập sai nhiều lần quá. Anh chờ 15 phút rồi thử lại.','chua-dat':'Chưa đặt mật khẩu. Anh đặt trong màn xem lịch trước đã.',ban:'Hệ thống đang bận. Anh thử lại sau vài giây.'};
+async function goi(o){
+ const stop=new AbortController(),t=setTimeout(()=>stop.abort(),30000);
+ try{
+  const r=await(await fetch(API,{method:'POST',credentials:'omit',signal:stop.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})).json();
+  if(r.loi==='phien'&&the){thoat();$('lv').textContent='Anh đăng nhập lại giúp em nhé.'}
+  return r;
+ }finally{clearTimeout(t)}
+}
+const e=(t,c,s)=>{const x=document.createElement(t);if(c)x.className=c;if(s)x.textContent=s;return x};
+const ngay=l=>{const[d,m,y]=l.ngay.split('/').map(Number);return new Date(y,m-1,d)};
+const luc=l=>{const x=ngay(l),[h,p]=l.gio.split(':').map(Number);x.setHours(h,p);return x.getTime()};
+function ve(){
+ const nay=new Date();nay.setHours(0,0,0,0);
+ const toi=l=>l.tt!=='Đã hủy'&&l.tt!=='Đã đến'&&luc(l)>=nay.getTime();
+ const a=ds.filter(l=>toi(l)===(xem==='toi')).sort((x,y)=>xem==='toi'?luc(x)-luc(y):luc(y)-luc(x));
+ const moi=ds.filter(l=>toi(l)&&l.tt==='Mới').length;
+ $('tin').textContent=(moi?moi+' lịch mới cần xác nhận':'Không có lịch mới')+'. Cập nhật '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+ $('ds').replaceChildren();let truoc='';
+ if(!a.length)$('ds').append(e('h2','',xem==='toi'?'Chưa có lịch hẹn sắp tới':'Chưa có lịch cũ'));
+ for(const l of a){
+  if(l.ngay!==truoc){truoc=l.ngay;const g=ngay(l);$('ds').append(e('h2','',(g.getTime()===nay.getTime()?'Hôm nay, ':THU[g.getDay()]+', ')+l.ngay))}
+  const c=e('article'),d=e('div','d');d.append(e('b','',l.gio),e('span','tt'+(l.tt==='Mới'?' moi':''),l.tt));
+  c.append(d,e('p','n',l.ten),e('p','',l.svc));if(l.look)c.append(e('p','m','Mẫu: '+l.look));if(l.ghi)c.append(e('p','m','Ghi chú: '+l.ghi));
+  const k=e('div','a');
+  if(/^0\d{9}$/.test(l.sdt)){const g=e('a','b','Gọi '+l.sdt);g.href='tel:'+l.sdt;const z=e('a','b o','Nhắn Zalo');z.href='https://zalo.me/'+l.sdt;z.target='_blank';z.rel='noopener noreferrer';k.append(g,z)}
+  const nut=(t,s,cl)=>{const b=e('button',cl,t);b.type='button';b.onclick=()=>doi(l,s,b);k.append(b)};
+  if(l.tt==='Mới')nut('Xác nhận','Đã xác nhận','x');if(l.tt==='Đã xác nhận')nut('Khách đã đến','Đã đến','x');
+  if(l.tt==='Mới'||l.tt==='Đã xác nhận')nut('Hủy lịch','Đã hủy','o');else nut('Mở lại lịch','Mới','o');
+  c.append(k);$('ds').append(c);
+ }
+}
+async function doi(l,s,b){
+ b.disabled=true;$('loi').textContent='';
+ try{const r=await goi({loai:'tt',the,ma:l.ma,tt:s});if(!r.ok)throw 0;l.tt=s;const m=ds.find(x=>x.ma===l.ma);if(m)m.tt=s;ve()}
+ catch{b.disabled=false;$('loi').textContent='Chưa lưu được. Anh kiểm tra mạng rồi bấm lại.';$('loi').scrollIntoView({block:'center'})}
+}
+async function tai(){
+ if(ban||!the)return;ban=true;$('tai').disabled=true;const t=the;
+ try{const r=await goi({loai:'ds',the:t});if(t===the){if(!r.ok)throw 0;ds=r.ds;$('loi').textContent='';ve()}}
+ catch{$('loi').textContent='Chưa tải được lịch. Anh bấm Tải lại.'}
+ ban=false;$('tai').disabled=false;
+}
+function man(){const v=!!the;$('cua').hidden=v;$('trong').hidden=!v;$('tai').hidden=!v;$('muc').hidden=!v}
+function thoat(){the=null;localStorage.removeItem('ql-the');ds=[];$('ds').replaceChildren();$('tin').textContent='';$('loi').textContent='';man()}
+function mo(){man();$('tin').textContent='Đang tải lịch…';tai();xemBao()}
+$('f').onsubmit=async v=>{
+ v.preventDefault();$('vao').disabled=true;$('lv').textContent='';$('tin').textContent='Đang mở…';
+ try{
+  const r=await goi({loai:'vao',mk:$('mk').value});
+  if(r.ok&&r.the){the=r.the;localStorage.setItem('ql-the',the);$('mk').value='';mo()}
+  else{$('tin').textContent='';$('lv').textContent=LOI[r.loi]||'Chưa mở được. Anh thử lại.'}
+ }catch{$('tin').textContent='';$('lv').textContent='Chưa mở được. Anh kiểm tra mạng rồi bấm lại.'}
+ $('vao').disabled=false;
+};
+$('ra').onclick=()=>{const t=the;thoat();goi({loai:'ra',the:t}).catch(()=>{})};
+$('tai').onclick=tai;
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{xem=b.dataset.v;for(const o of document.querySelectorAll('nav button'))o.setAttribute('aria-pressed',o===b);ve()};
+
+// Thông báo lịch mới. Tín hiệu không kèm tên hay số khách.
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let khoa=null,reg=null;
+const doiKhoa=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function layKhoa(){const r=await(await fetch(API+'?khoa=1',{credentials:'omit'})).json();if(!r.khoa)throw Error('khoa');khoa=doiKhoa(r.khoa)}
+async function xemBao(){
+ const h=t=>$('huong').textContent=t;$('bat').hidden=true;
+ if(ios&&!app)return h('Trong Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”. Rồi mở biểu tượng “Lịch Toản Nguyễn”, đăng nhập và bật thông báo ở đó.');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return h('Máy này chưa nhận được thông báo. iPhone cần iOS 16.4 trở lên.');
+ $('bat').hidden=false;h('Có khách đặt lịch là máy báo, kể cả khi tắt màn hình.');
+ try{
+  await navigator.serviceWorker.register('/quanly/sw.js');reg=await navigator.serviceWorker.ready;
+  const s=await reg.pushManager.getSubscription();
+  if(s&&Notification.permission==='granted'&&localStorage.getItem('ql-may')===s.endpoint){h('Thông báo đang bật. Nếu không thấy báo, anh bấm bật lại.');$('bat').textContent='Bật lại thông báo'}
+  await layKhoa();
+ }catch{}
+}
+$('bat').onclick=async()=>{
+ const tb=t=>$('tb').textContent=t;$('bat').disabled=true;tb('Đang bật…');
+ try{
+  // Xin quyền ngay khi bấm, trước mọi việc chờ mạng
+  if(await Notification.requestPermission()!=='granted'){tb('Anh chưa cho phép thông báo. Vào Cài đặt, Thông báo, Lịch Toản Nguyễn rồi bật lên.');return}
+  if(!reg)throw Error('reg');if(!khoa)await layKhoa();
+  let s=await reg.pushManager.getSubscription();
+  if(s&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(khoa)){await s.unsubscribe();s=null}
+  s=s||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:khoa});
+  await(await caches.open('bao')).put('/quanly/dang-ghep',new Response(String(Date.now())));
+  const r=await goi({loai:'may',the,dia:s.endpoint});
+  if(!r.ok){tb('Chưa bật được ('+(r.loi||'lỗi')+'). Anh chụp màn hình gửi Huyền.');return}
+  localStorage.setItem('ql-may',s.endpoint);tb('Đã bật thông báo. Máy sẽ hiện một thông báo thử.');
+ }catch{tb('Chưa bật được. Anh kiểm tra mạng rồi bấm lại.')}
+ finally{$('bat').disabled=false}
+};
+setInterval(()=>{if(!document.hidden)tai()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tai()});
+if(the)mo();else man();
+}
 </script>
 </body>
 </html>
